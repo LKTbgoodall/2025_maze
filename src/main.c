@@ -12,7 +12,7 @@
 
 int main(int argc, char **argv)
 {
-    struct s_maze maze;
+    struct maze maze;
 
     if (argc != 2) {
         write(1, "Usage: ./maze <filename>\n", 25);

@@ -9,16 +9,28 @@
 #ifndef MAZE_H_
 #define MAZE_H_
 
-struct s_maze {
+enum direction {
+    NORTH,
+    EAST,
+    SOUTH,
+    WEST
+};
+
+struct point {
+    int x;
+    int y;
+};
+
+struct maze {
     char *map;
     int width;
     int height;
 };
 
 char *load_file(const char *path);
-int get_map_dimensions(struct s_maze *maze);
+int get_map_dimensions(struct maze *maze);
 
-void solve_maze(struct s_maze *maze);
+void solve_maze(struct maze *maze);
 
 void stu_putstr(const char *str);
 void stu_putnbr(int nb);

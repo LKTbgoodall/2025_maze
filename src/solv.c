@@ -8,68 +8,102 @@
 
 #include "maze.h"
 
-static int get_target_pos(int pos, int dir, int width)
+static int get_index(struct maze *maze, struct point p)
 {
-    if (dir == 0) {
-        return (pos - (width + 1));
-    }
-    if (dir == 1) {
-        return (pos + 1);
-    }
-    if (dir == 2) {
-        return (pos + (width + 1));
-    }
-    return (pos - 1);
+    return (p.y * (maze->width + 1) + p.x);
 }
 
-static void move_one_step(struct s_maze *maze, int *pos, int *dir)
+static struct point get_target(struct point p, enum direction dir)
 {
-    int left_dir;
-    int target;
+    if (dir == NORTH) {
+        p.y -= 1;
+    } else if (dir == SOUTH) {
+        p.y += 1;
+    } else if (dir == EAST) {
+        p.x += 1;
+    } else if (dir == WEST) {
+        p.x -= 1;
+    }
+    return (p);
+}
 
-    left_dir = (*dir + 3) % 4;
-    target = get_target_pos(*pos, left_dir, maze->width);
-    if (maze->map[target] != '#') {
-        *dir = left_dir;
+static int is_valid(struct maze *maze, struct point p)
+{
+    int idx;
+
+    if (p.x < 0 || p.x >= maze->width) {
+        return (0);
+    }
+    if (p.y < 0 || p.y >= maze->height) {
+        return (0);
+    }
+    idx = get_index(maze, p);
+    if (maze->map[idx] == '#') {
+        return (0);
+    }
+    return (1);
+}
+
+static void move_one_step(struct maze *maze,
+                          struct point *pos,
+                          enum direction *dir)
+{
+    enum direction left;
+    struct point target;
+
+    left = (*dir + 3) % 4;
+    target = get_target(*pos, left);
+    if (is_valid(maze, target)) {
+        *dir = left;
         *pos = target;
         return;
     }
-    target = get_target_pos(*pos, *dir, maze->width);
-    if (maze->map[target] != '#') {
+    target = get_target(*pos, *dir);
+    if (is_valid(maze, target)) {
         *pos = target;
         return;
     }
     *dir = (*dir + 1) % 4;
 }
 
-static int find_start(const char *map)
+static struct point find_start(struct maze *maze)
 {
-    int i;
+    struct point p;
+    int idx;
 
-    i = 0;
-    while (map[i] != '\0') {
-        if (map[i] == 'S') {
-            return (i);
+    p.y = 0;
+    while (p.y < maze->height) {
+        p.x = 0;
+        while (p.x < maze->width) {
+            idx = get_index(maze, p);
+            if (maze->map[idx] == 'S') {
+                return (p);
+            }
+            p.x += 1;
         }
-        i += 1;
+        p.y += 1;
     }
-    return (-1);
+    p.x = -1;
+    return (p);
 }
 
-void solve_maze(struct s_maze *maze)
+void solve_maze(struct maze *maze)
 {
-    int pos;
-    int dir;
+    struct point pos;
+    enum direction dir;
+    int idx;
 
-    pos = find_start(maze->map);
-    if (pos == -1) {
+    pos = find_start(maze);
+    if (pos.x == -1) {
         return;
     }
-    dir = 2;
-    while (maze->map[pos] != 'G') {
-        if (maze->map[pos] == '.') {
-            maze->map[pos] = ' ';
+    dir = SOUTH;
+    idx = get_index(maze, pos);
+    while (maze->map[idx] != 'G') {
+        if (maze->map[idx] == '.') {
+            maze->map[idx] = ' ';
         }
         move_one_step(maze, &pos, &dir);
+        idx = get_index(maze, pos);
     }
 }

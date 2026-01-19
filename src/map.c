@@ -37,7 +37,7 @@ char *load_file(const char *path)
     return (buffer);
 }
 
-static int check_rect(struct s_maze *maze)
+static int check_rect(struct maze *maze)
 {
     int i;
     int current_w;
@@ -55,7 +55,7 @@ static int check_rect(struct s_maze *maze)
     return (0);
 }
 
-int get_map_dimensions(struct s_maze *maze)
+int get_map_dimensions(struct maze *maze)
 {
     int i;
 
