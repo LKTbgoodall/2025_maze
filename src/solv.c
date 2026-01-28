@@ -87,23 +87,46 @@ static struct point find_start(struct maze *maze)
     return (p);
 }
 
-void solve_maze(struct maze *maze)
+static void clean_map(struct maze *maze, struct point start)
+{
+    int i;
+    int idx;
+
+    i = 0;
+    while (maze->map[i] != '\0') {
+        if (maze->map[i] >= '1' && maze->map[i] <= '4') {
+            maze->map[i] = ' ';
+        }
+        i += 1;
+    }
+    idx = get_index(maze, start);
+    maze->map[idx] = 'S';
+}
+
+int solve_maze(struct maze *maze)
 {
     struct point pos;
     enum direction dir;
     int idx;
+    struct point start;
 
-    pos = find_start(maze);
-    if (pos.x == -1) {
-        return;
-    }
+    start = find_start(maze);
+    pos = start;
+    if (pos.x == -1)
+        return (-1);
     dir = SOUTH;
     idx = get_index(maze, pos);
     while (maze->map[idx] != 'G') {
-        if (maze->map[idx] == '.') {
-            maze->map[idx] = ' ';
-        }
+        if (maze->map[idx] == 'S' || maze->map[idx] == '.' ||
+            maze->map[idx] == ' ')
+            maze->map[idx] = '0';
+        if (maze->map[idx] >= '0' && maze->map[idx] <= '4')
+            maze->map[idx] += 1;
+        if (maze->map[idx] > '4')
+            return (-1);
         move_one_step(maze, &pos, &dir);
         idx = get_index(maze, pos);
     }
+    clean_map(maze, start);
+    return (0);
 }

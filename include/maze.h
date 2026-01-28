@@ -30,7 +30,7 @@ struct maze {
 char *load_file(const char *path);
 int get_map_dimensions(struct maze *maze);
 
-void solve_maze(struct maze *maze);
+int solve_maze(struct maze *maze);
 
 void stu_putstr(const char *str);
 void stu_putnbr(int nb);

@@ -28,7 +28,11 @@ int main(int argc, char **argv)
         free(maze.map);
         return (1);
     }
-    solve_maze(&maze);
+    if (solve_maze(&maze) == -1) {
+        write(1, "No solution to maze.\n", 21);
+        free(maze.map);
+        return (1);
+    }
     stu_putstr("width: ");
     stu_putnbr(maze.width);
     stu_putstr(", height: ");
